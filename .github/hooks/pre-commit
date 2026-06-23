@@ -1,0 +1,83 @@
+#!/bin/bash
+
+
+###############################################################################
+# PHP syntax check on staged files
+###############################################################################
+ERRORS=0
+FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.php$')
+
+if [ -z "$FILES" ]; then
+    echo "No PHP files staged for commit. Skipping PHP syntax check."
+    exit 0
+fi
+
+echo "Running PHP syntax check..."
+
+for FILE in $FILES; do
+    php -l "$FILE" > /dev/null 2>&1
+    if [ $? -ne 0 ]; then
+        php -l "$FILE"
+        ERRORS=$((ERRORS + 1))
+    fi
+done
+
+if [ $ERRORS -gt 0 ]; then
+    echo ""
+    echo "PHP syntax check failed: $ERRORS file(s) with errors. Commit aborted."
+    exit 1
+fi
+
+echo "PHP syntax check passed."
+
+
+###############################################################################
+# PHPStan static analysis (level 1) on staged files
+###############################################################################
+PHPSTAN="./vendor/bin/phpstan"
+
+if [ ! -f "$PHPSTAN" ]; then
+    echo "PHPStan not found, skipping static analysis."
+    exit 0
+fi
+
+echo ""
+echo "Running PHPStan (level 1)..."
+
+$PHPSTAN analyse --level=1 --no-progress $FILES 2>&1
+if [ $? -ne 0 ]; then
+    echo ""
+    echo "PHPStan analysis failed. Commit aborted."
+    exit 1
+fi
+
+echo "PHPStan passed."
+
+
+###############################################################################
+# Check for forgotten debug statements (var_dump, print_r, die)
+###############################################################################
+echo ""
+echo "Checking for forgotten debug statements..."
+DEBUG_ERRORS=0
+
+for FILE in $FILES; do
+    MATCHES=$(grep -nP "(?<!->)(?<!::)\b(var_dump|print_r|die)\s*[;(]" "$FILE" | grep -vP "^\d+:\s*(\/\/|#)")
+    if [ -n "$MATCHES" ]; then
+        echo ""
+        echo "Debug statement(s) found in $FILE:"
+        echo "$MATCHES"
+        DEBUG_ERRORS=$((DEBUG_ERRORS + 1))
+    fi
+done
+
+if [ $DEBUG_ERRORS -gt 0 ]; then
+    echo ""
+    echo "Debug check failed: $DEBUG_ERRORS file(s) with forgotten debug statements. Commit aborted."
+    exit 1
+fi
+
+echo "Debug statement check passed."
+
+
+exit 0

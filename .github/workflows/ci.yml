@@ -1,0 +1,78 @@
+name: CI
+
+# Gira sulle aperture, sincronizzazioni e riaperture 
+# delle Pull Request su branch staging
+on:
+  pull_request:
+    branches: 
+      - staging
+    types: [opened, synchronize, reopened]
+
+# Permessi minimi: il job CI deve solo leggere il codice.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Test & Quality (PHP 8.2)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          # Estensioni tipiche di un'applicazione Zend Framework 1.
+          extensions: mbstring, intl, dom, xml, pdo, pdo_mysql, mysqli, gd, zip, curl, json
+          coverage: pcov           # PCOV è molto più veloce di Xdebug per la sola coverage
+          tools: composer:v2
+          ini-values: error_reporting=E_ALL, display_errors=On, memory_limit=512M
+
+      - name: Valida composer.json / composer.lock
+        run: composer validate --strict
+
+      - name: Cache dipendenze Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ runner.os }}-php82-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-php82-
+
+      - name: Installa dipendenze
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Analisi statica (PHPStan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+
+      - name: PHPUnit + coverage
+        env:
+          APPLICATION_ENV: testing
+        run: |
+          vendor/bin/phpunit \
+            --coverage-clover=coverage.xml \
+            --coverage-text --colors=never \
+            --log-junit=junit.xml
+
+      - name: Gate sulla coverage (soglia minima)
+        uses: johanvanhelden/gha-clover-test-coverage-check@v1
+        with:
+          percentage: '15'        # soglia realistica per una codebase legacy; alzala nel tempo
+          filename: coverage.xml
+
+      - name: Archivia report coverage
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            junit.xml
+          retention-days: 14
