@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cf25c2b8f39886bcc240eda20f86f53c",
+    "content-hash": "415cc607ace84d7f0ba2668fbad64c0a",
     "packages": [
         {
             "name": "blade-ui-kit/blade-heroicons",
