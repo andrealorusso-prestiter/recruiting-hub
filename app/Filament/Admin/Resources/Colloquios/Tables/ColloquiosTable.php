@@ -42,7 +42,28 @@ class ColloquiosTable
                         EsitoColloquio::Negativo->value  => EsitoColloquio::Negativo->label(),
                         EsitoColloquio::Annullato->value => EsitoColloquio::Annullato->label(),
                     ])
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->extraInputAttributes(fn ($state): array => [
+                        'class'        => 'w-32 rounded-md font-medium cursor-pointer ' . match ($state?->value ?? '') {
+                            'positivo'  => 'bg-green-50 text-green-700 border-green-400',
+                            'negativo'  => 'bg-red-50 text-red-700 border-red-400',
+                            'annullato' => 'bg-gray-100 text-gray-500 border-gray-400',
+                            default     => 'bg-white text-gray-400 border-gray-300',
+                        },
+                        'x-on:change' => "
+                            const c = {
+                                positivo:  'bg-green-50 text-green-700 border-green-400',
+                                negativo:  'bg-red-50 text-red-700 border-red-400',
+                                annullato: 'bg-gray-100 text-gray-500 border-gray-400',
+                            };
+                            \$el.className = \$el.className
+                                .replace(/bg-\\S+|text-\\S+|border-\\S+/g, '')
+                                .trim();
+                            (\$el.value && c[\$el.value] ? c[\$el.value] : 'bg-white text-gray-400 border-gray-300')
+                                .split(' ')
+                                .forEach(cls => \$el.classList.add(cls));
+                        ",
+                    ]),
 
                 TextColumn::make("slot_data")
                     ->label("Data e ora")
