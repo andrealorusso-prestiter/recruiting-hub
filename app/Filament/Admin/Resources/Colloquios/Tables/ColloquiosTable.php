@@ -25,14 +25,9 @@ class ColloquiosTable
                     ->formatStateUsing(fn ($_state, Colloquio $record): string =>
                         trim(($record->candidato->nome ?? '') . ' ' . ($record->candidato->cognome ?? '')) ?: $record->candidato->email
                     )
-                    ->searchable(["candidati.nome", "candidati.cognome"])
+                    ->description(fn (Colloquio $record): string => $record->candidato->email)
+                    ->searchable(["candidati.nome", "candidati.cognome", "candidati.email"])
                     ->sortable(),
-
-                TextColumn::make("candidato.email")
-                    ->label("Email")
-                    ->searchable()
-                    ->copyable()
-                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make("stato")
                     ->label("Stato")
