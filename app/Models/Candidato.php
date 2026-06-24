@@ -16,7 +16,6 @@ class Candidato extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'anonimo',
         'nome',
         'cognome',
         'email',
@@ -31,7 +30,6 @@ class Candidato extends Model
     protected function casts(): array
     {
         return [
-            'anonimo'              => 'boolean',
             'data_creazione'       => 'date',
             'ultimo_aggiornamento' => 'date',
         ];

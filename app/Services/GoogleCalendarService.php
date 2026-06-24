@@ -140,9 +140,7 @@ class GoogleCalendarService
         $service = new Calendar($client);
         $tz      = config('app.timezone', 'Europe/Rome');
 
-        $nomeCompleto = $candidato->anonimo
-            ? 'Candidato anonimo'
-            : trim(($candidato->nome ?? '') . ' ' . ($candidato->cognome ?? ''));
+        $nomeCompleto = trim(($candidato->nome ?? '') . ' ' . ($candidato->cognome ?? '')) ?: $candidato->email;
 
         $event = new Event();
         $event->setSummary('Colloquio – ' . $nomeCompleto);

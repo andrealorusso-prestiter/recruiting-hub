@@ -21,9 +21,7 @@ class SlotPrenotatoNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $candidato = $this->colloquio->candidato;
-        $nome = $candidato->anonimo
-            ? 'Il candidato'
-            : trim(($candidato->nome ?? '') . ' ' . ($candidato->cognome ?? ''));
+        $nome = trim(($candidato->nome ?? '') . ' ' . ($candidato->cognome ?? '')) ?: $candidato->email;
 
         return (new MailMessage())
             ->subject('Colloquio prenotato – ' . config('app.name'))
@@ -37,9 +35,7 @@ class SlotPrenotatoNotification extends Notification
     public function toDatabase(object $notifiable): array
     {
         $candidato = $this->colloquio->candidato;
-        $nome = $candidato->anonimo
-            ? 'Candidato anonimo'
-            : trim(($candidato->nome ?? '') . ' ' . ($candidato->cognome ?? ''));
+        $nome = trim(($candidato->nome ?? '') . ' ' . ($candidato->cognome ?? '')) ?: $candidato->email;
 
         return [
             'title'   => 'Colloquio prenotato',

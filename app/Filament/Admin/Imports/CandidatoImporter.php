@@ -22,14 +22,6 @@ class CandidatoImporter extends Importer
                 ->numeric()
                 ->rules(['required', 'integer', 'min:1']),
 
-            ImportColumn::make('anonimo')
-                ->label('Anonimo')
-                ->guess(['Anonimo'])
-                ->castStateUsing(fn (mixed $state): bool => in_array(
-                    mb_strtolower(trim((string) $state)),
-                    ['sì', 'si', '1', 'true', 'yes']
-                )),
-
             ImportColumn::make('nome')
                 ->label('Nome')
                 ->guess(['Nome']),

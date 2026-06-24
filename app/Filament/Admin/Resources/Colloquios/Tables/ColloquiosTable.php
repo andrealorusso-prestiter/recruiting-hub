@@ -20,9 +20,8 @@ class ColloquiosTable
             ->columns([
                 TextColumn::make("candidato.cognome")
                     ->label("Candidato")
-                    ->formatStateUsing(fn ($state, Colloquio $record): string => $record->candidato->anonimo
-                        ? "Anonimo"
-                        : trim(($record->candidato->nome ?? "") . " " . ($record->candidato->cognome ?? ""))
+                    ->formatStateUsing(fn ($state, Colloquio $record): string =>
+                        trim(($record->candidato->nome ?? '') . ' ' . ($record->candidato->cognome ?? '')) ?: $record->candidato->email
                     )
                     ->searchable(["candidati.nome", "candidati.cognome"])
                     ->sortable(),

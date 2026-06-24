@@ -3,9 +3,7 @@
 namespace App\Filament\Admin\Resources\Candidatos\Schemas;
 
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class CandidatoForm
@@ -16,22 +14,13 @@ class CandidatoForm
             ->components([
                 Section::make('Informazioni personali')
                     ->schema([
-                        Toggle::make('anonimo')
-                            ->label('Anonimo')
-                            ->helperText('Se attivo, nome e cognome non saranno richiesti')
-                            ->live()
-                            ->default(false)
-                            ->columnSpanFull(),
-
                         TextInput::make('nome')
                             ->label('Nome')
-                            ->maxLength(100)
-                            ->hidden(fn (Get $get): bool => (bool) $get('anonimo')),
+                            ->maxLength(100),
 
                         TextInput::make('cognome')
                             ->label('Cognome')
-                            ->maxLength(100)
-                            ->hidden(fn (Get $get): bool => (bool) $get('anonimo')),
+                            ->maxLength(100),
 
                         TextInput::make('email')
                             ->label('Email')

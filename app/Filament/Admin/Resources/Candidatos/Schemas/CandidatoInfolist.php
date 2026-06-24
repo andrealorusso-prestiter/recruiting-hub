@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Resources\Candidatos\Schemas;
 
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -15,10 +14,6 @@ class CandidatoInfolist
             ->components([
                 Section::make('Informazioni personali')
                     ->schema([
-                        IconEntry::make('anonimo')
-                            ->label('Anonimo')
-                            ->boolean(),
-
                         TextEntry::make('nome')
                             ->label('Nome')
                             ->placeholder('—'),

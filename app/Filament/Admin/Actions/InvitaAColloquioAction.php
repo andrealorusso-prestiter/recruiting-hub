@@ -22,7 +22,7 @@ class InvitaAColloquioAction
             ->requiresConfirmation()
             ->modalHeading('Invia invito a colloquio')
             ->modalDescription(fn (Candidato $record) => 'Inviare un invito a colloquio a ' .
-                ($record->anonimo ? 'questo candidato' : ($record->nome . ' ' . $record->cognome)) . '?')
+                trim(($record->nome ?? '') . ' ' . ($record->cognome ?? '')) . '?')
             ->modalSubmitActionLabel('Invia invito')
             ->visible(fn (Candidato $record) => $record->colloquioAttivo === null)
             ->action(function (Candidato $record) {

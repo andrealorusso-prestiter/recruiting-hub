@@ -30,9 +30,7 @@ class InvitoColloquioMail extends Mailable
                 'linkPrenotazione' => route('prenotazione.show', $this->colloquio->token),
                 'scadenza'         => $this->colloquio->token_scade_il->translatedFormat('d F Y'),
                 'recruiterNome'    => $this->colloquio->recruiter->name,
-                'candidatoNome'    => $this->colloquio->candidato->anonimo
-                    ? null
-                    : $this->colloquio->candidato->nome,
+                'candidatoNome'    => $this->colloquio->candidato->nome,
             ],
         );
     }
