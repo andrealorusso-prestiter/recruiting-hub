@@ -7,6 +7,7 @@ use App\Enums\StatoColloquio;
 use App\Mail\InvitoColloquioMail;
 use App\Models\Colloquio;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -44,24 +45,20 @@ class ColloquiosTable
                     ])
                     ->placeholder('—')
                     ->extraInputAttributes(fn ($state): array => [
-                        'class'        => 'w-32 rounded-md font-medium cursor-pointer ' . match ($state?->value ?? '') {
-                            'positivo'  => 'bg-green-50 text-green-700 border-green-400',
-                            'negativo'  => 'bg-red-50 text-red-700 border-red-400',
-                            'annullato' => 'bg-gray-100 text-gray-500 border-gray-400',
-                            default     => 'bg-white text-gray-400 border-gray-300',
+                        'class'        => 'esito-select',
+                        'style'        => 'min-width:7rem;cursor:pointer;border-radius:0.375rem;font-weight:500;color:#111827;' . match ($state?->value ?? '') {
+                            'positivo'  => 'background-color:#f0fdf4;border-color:#4ade80;',
+                            'negativo'  => 'background-color:#fef2f2;border-color:#f87171;',
+                            'annullato' => 'background-color:#f3f4f6;border-color:#9ca3af;',
+                            default     => 'background-color:#fff;border-color:#d1d5db;',
                         },
-                        'x-on:change' => "
-                            const c = {
-                                positivo:  'bg-green-50 text-green-700 border-green-400',
-                                negativo:  'bg-red-50 text-red-700 border-red-400',
-                                annullato: 'bg-gray-100 text-gray-500 border-gray-400',
-                            };
-                            \$el.className = \$el.className
-                                .replace(/bg-\\S+|text-\\S+|border-\\S+/g, '')
-                                .trim();
-                            (\$el.value && c[\$el.value] ? c[\$el.value] : 'bg-white text-gray-400 border-gray-300')
-                                .split(' ')
-                                .forEach(cls => \$el.classList.add(cls));
+                        'x-bind:style' => "
+                            'min-width:7rem;cursor:pointer;border-radius:0.375rem;font-weight:500;color:#111827;' +
+                            ({
+                                positivo:  'background-color:#f0fdf4;border-color:#4ade80;',
+                                negativo:  'background-color:#fef2f2;border-color:#f87171;',
+                                annullato: 'background-color:#f3f4f6;border-color:#9ca3af;',
+                            }[state] ?? 'background-color:#fff;border-color:#d1d5db;')
                         ",
                     ]),
 
@@ -123,6 +120,21 @@ class ColloquiosTable
                         $record->load(["candidato", "recruiter"]);
                         Mail::to($record->candidato->email)->send(new InvitoColloquioMail($record));
                     }),
+
+                Action::make("modifica_note")
+                    ->label("Modifica note")
+                    ->icon("heroicon-o-pencil-square")
+                    ->color("gray")
+                    ->modalHeading("Note sul colloquio")
+                    ->modalSubmitActionLabel("Salva")
+                    ->fillForm(fn (Colloquio $record): array => ['note' => $record->note])
+                    ->form([
+                        Textarea::make('note')
+                            ->label('Note')
+                            ->rows(5)
+                            ->columnSpanFull(),
+                    ])
+                    ->action(fn (Colloquio $record, array $data) => $record->update(['note' => $data['note']])),
 
                 Action::make("visualizza_candidato")
                     ->label("Vai al candidato")

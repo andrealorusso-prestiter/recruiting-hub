@@ -23,6 +23,7 @@ class Colloquio extends Model
         'token_scade_il',
         'inviato_il',
         'prenotato_il',
+        'note',
     ];
 
     protected function casts(): array
