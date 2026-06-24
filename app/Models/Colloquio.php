@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EsitoColloquio;
 use App\Enums\StatoColloquio;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,7 @@ class Colloquio extends Model
         'invitato_da',
         'token',
         'stato',
+        'esito',
         'slot_data',
         'slot_ora',
         'google_event_id',
@@ -27,6 +29,7 @@ class Colloquio extends Model
     {
         return [
             'stato'          => StatoColloquio::class,
+            'esito'          => EsitoColloquio::class,
             'slot_data'      => 'date',
             'token_scade_il' => 'date',
             'inviato_il'     => 'datetime',
