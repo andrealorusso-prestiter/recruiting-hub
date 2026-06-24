@@ -48,19 +48,6 @@ services:
                 - '-p${DB_PASSWORD}'
             retries: 3
             timeout: 5s
-    deploy-target:
-        build:
-            context: './docker/deploy-target'
-            dockerfile: Dockerfile
-        ports:
-            - '2222:22'
-            - '8080:80'
-        volumes:
-            - '${HOME}/.ssh/deployer_key.pub:/run/deployer_key.pub:ro'
-        networks:
-            - sail
-        depends_on:
-            - mysql
 networks:
     sail:
         driver: bridge
