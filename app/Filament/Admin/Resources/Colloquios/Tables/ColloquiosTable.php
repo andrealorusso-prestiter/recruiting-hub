@@ -48,7 +48,7 @@ class ColloquiosTable
                     ->placeholder('—'),
 
                 TextColumn::make("slot_data")
-                    ->label("Colloquio")
+                    ->label("Data e ora")
                     ->formatStateUsing(fn ($state, Colloquio $record): string =>
                         $record->slot_data
                             ? $record->slot_data->format('d/m/Y') . ' ' . substr($record->slot_ora ?? '', 0, 5)
