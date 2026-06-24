@@ -22,7 +22,7 @@ class ColloquiosTable
             ->columns([
                 TextColumn::make("candidato.cognome")
                     ->label("Candidato")
-                    ->formatStateUsing(fn ($state, Colloquio $record): string =>
+                    ->formatStateUsing(fn ($_state, Colloquio $record): string =>
                         trim(($record->candidato->nome ?? '') . ' ' . ($record->candidato->cognome ?? '')) ?: $record->candidato->email
                     )
                     ->searchable(["candidati.nome", "candidati.cognome"])
@@ -31,7 +31,8 @@ class ColloquiosTable
                 TextColumn::make("candidato.email")
                     ->label("Email")
                     ->searchable()
-                    ->copyable(),
+                    ->copyable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make("stato")
                     ->label("Stato")
@@ -47,24 +48,24 @@ class ColloquiosTable
                     ->placeholder('—'),
 
                 TextColumn::make("slot_data")
-                    ->label("Data colloquio")
-                    ->date("d/m/Y")
-                    ->placeholder("—")
+                    ->label("Colloquio")
+                    ->formatStateUsing(fn ($state, Colloquio $record): string =>
+                        $record->slot_data
+                            ? $record->slot_data->format('d/m/Y') . ' ' . substr($record->slot_ora ?? '', 0, 5)
+                            : '—'
+                    )
                     ->sortable(),
-
-                TextColumn::make("slot_ora")
-                    ->label("Ora")
-                    ->time("H:i")
-                    ->placeholder("—"),
 
                 TextColumn::make("recruiter.name")
                     ->label("Recruiter")
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make("inviato_il")
                     ->label("Invitato il")
                     ->dateTime("d/m/Y H:i")
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort("inviato_il", "desc")
             ->filters([
