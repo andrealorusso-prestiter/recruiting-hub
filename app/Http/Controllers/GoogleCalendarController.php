@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\GoogleCalendarService;
 use Google\Client;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class GoogleCalendarController extends Controller
 {
-    public function __construct(private readonly GoogleCalendarService $calendarService) {}
 
     public function redirect(): RedirectResponse
     {

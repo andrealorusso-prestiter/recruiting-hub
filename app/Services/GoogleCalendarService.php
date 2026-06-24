@@ -34,7 +34,7 @@ class GoogleCalendarService
             'refresh_token' => $user->google_refresh_token,
             'expires_in'    => 3600,
             'created'       => $user->google_token_expires_at
-                ? $user->google_token_expires_at->subHour()->timestamp
+                ? $user->google_token_expires_at->copy()->subHour()->timestamp
                 : now()->subHour()->timestamp,
         ]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatoColloquio;
 use App\Models\Colloquio;
 use App\Notifications\SlotPrenotatoNotification;
 use App\Services\GoogleCalendarService;
@@ -23,7 +24,7 @@ class PrenotazioneController extends Controller
             return view('prenotazione.show', ['errore' => 'Link non valido.']);
         }
 
-        if ($colloquio->stato->value !== 'invitato') {
+        if ($colloquio->stato !== StatoColloquio::Invitato) {
             return view('prenotazione.show', ['errore' => 'Questo link è già stato utilizzato.']);
         }
 
@@ -44,13 +45,13 @@ class PrenotazioneController extends Controller
             ->with(['candidato', 'recruiter'])
             ->first();
 
-        if (! $colloquio || $colloquio->stato->value !== 'invitato' || $colloquio->isTokenScaduto()) {
+        if (! $colloquio || $colloquio->stato !== StatoColloquio::Invitato || $colloquio->isTokenScaduto()) {
             return view('prenotazione.show', ['errore' => 'Link non valido o scaduto.']);
         }
 
         $request->validate([
-            'inizio' => ['required', 'string'],
-            'fine'   => ['required', 'string'],
+            'inizio' => ['required', 'string', 'date'],
+            'fine'   => ['required', 'string', 'date'],
         ]);
 
         $inizio = $request->input('inizio');
