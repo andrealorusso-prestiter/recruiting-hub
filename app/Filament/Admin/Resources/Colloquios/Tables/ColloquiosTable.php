@@ -7,7 +7,7 @@ use App\Enums\StatoColloquio;
 use App\Mail\InvitoColloquioMail;
 use App\Models\Colloquio;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Radio;
+use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -35,11 +35,13 @@ class ColloquiosTable
                     ->color(fn (StatoColloquio $state) => $state->color())
                     ->formatStateUsing(fn (StatoColloquio $state) => $state->label()),
 
-                TextColumn::make("esito")
+                SelectColumn::make("esito")
                     ->label("Esito")
-                    ->badge()
-                    ->color(fn ($state) => $state?->color())
-                    ->formatStateUsing(fn ($state) => $state?->label() ?? '—')
+                    ->options([
+                        EsitoColloquio::Positivo->value  => EsitoColloquio::Positivo->label(),
+                        EsitoColloquio::Negativo->value  => EsitoColloquio::Negativo->label(),
+                        EsitoColloquio::Annullato->value => EsitoColloquio::Annullato->label(),
+                    ])
                     ->placeholder('—'),
 
                 TextColumn::make("slot_data")
@@ -73,27 +75,6 @@ class ColloquiosTable
                     ]),
             ])
             ->recordActions([
-                Action::make("esito")
-                    ->label("Esito")
-                    ->icon("heroicon-o-clipboard-document-check")
-                    ->color("primary")
-                    ->modalHeading("Registra esito colloquio")
-                    ->modalSubmitActionLabel("Salva")
-                    ->form([
-                        Radio::make("esito")
-                            ->label("Esito")
-                            ->options([
-                                EsitoColloquio::Positivo->value  => EsitoColloquio::Positivo->label(),
-                                EsitoColloquio::Negativo->value  => EsitoColloquio::Negativo->label(),
-                                EsitoColloquio::Annullato->value => EsitoColloquio::Annullato->label(),
-                            ])
-                            ->required(),
-                    ])
-                    ->fillForm(fn (Colloquio $record): array => [
-                        'esito' => $record->esito?->value,
-                    ])
-                    ->action(fn (array $data, Colloquio $record) => $record->update(['esito' => $data['esito']])),
-
                 Action::make("segna_presentato")
                     ->label("Segna come Presentato")
                     ->icon("heroicon-o-check-badge")
