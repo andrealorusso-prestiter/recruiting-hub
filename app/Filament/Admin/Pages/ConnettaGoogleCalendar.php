@@ -15,6 +15,8 @@ class ConnettaGoogleCalendar extends Page
 
     protected static string | UnitEnum | null $navigationGroup = 'Impostazioni';
 
+    protected static ?string $slug = 'google-calendar';
+
     protected static ?int $navigationSort = 10;
 
     protected string $view = 'filament.admin.pages.connetta-google-calendar';
